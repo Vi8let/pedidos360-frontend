@@ -1,0 +1,114 @@
+<!-- Modal 1: Crear Nuevo Pedido (POST) -->
+@if (mostrarNuevo) {
+  <div class="modal fade show d-block glass-modal-backdrop" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-modal-content">
+        <div class="modal-header glass-modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded-3" style="background: rgba(6, 182, 212, 0.15); color: #38bdf8;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </span>
+            <h5 class="modal-title glass-modal-title mb-0">Registrar Nuevo Pedido</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarNuevo.emit()"></button>
+        </div>
+        <form (ngSubmit)="guardarNuevo.emit()">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label for="nuevoProducto" class="form-label">Nombre del Producto Tecnológico</label>
+              <input type="text" class="form-control" id="nuevoProducto" name="nuevoProducto"
+                     [(ngModel)]="nuevoPedido.producto"
+                     placeholder="Ej: Servidor Dell PowerEdge R750" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="nuevaImagen" class="form-label">URL de la Imagen</label>
+              <input type="text" class="form-control" id="nuevaImagen" name="nuevaImagen"
+                     [(ngModel)]="nuevoPedido.imageUrl"
+                     placeholder="URL de la imagen (ej: CDN o HTTPS)" required>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="nuevaCantidad" class="form-label">Cantidad de Unidades</label>
+                <input type="number" class="form-control" id="nuevaCantidad" name="nuevaCantidad" min="1"
+                       [(ngModel)]="nuevoPedido.cantidad" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="nuevoStock" class="form-label">Stock Disponible</label>
+                <input type="number" class="form-control" id="nuevoStock" name="nuevoStock" min="0"
+                       [(ngModel)]="nuevoPedido.stock" required>
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label for="nuevoEstado" class="form-label">Estado Inicial</label>
+              <select class="form-select" id="nuevoEstado" name="nuevoEstado" [(ngModel)]="nuevoPedido.estado">
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="EN_PREPARACION">En preparación</option>
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="ENTREGADO">Entregado</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer glass-modal-footer">
+            <button type="button" class="btn btn-neon-secondary" (click)="cerrarNuevo.emit()">Cancelar</button>
+            <button type="submit" class="btn btn-neon-primary" [disabled]="cargando">
+              Guardar Pedido
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal 2: Editar Estado de Pedido (PUT) -->
+@if (mostrarEditar && pedidoSeleccionado) {
+  <div class="modal fade show d-block glass-modal-backdrop" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-modal-content">
+        <div class="modal-header glass-modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded-3" style="background: rgba(168, 85, 247, 0.15); color: #c084fc;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </span>
+            <h5 class="modal-title glass-modal-title mb-0">Actualizar Estado: <span class="order-id-badge">{{ pedidoSeleccionado.id }}</span></h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarEditar.emit()"></button>
+        </div>
+        <form (ngSubmit)="guardarEditar.emit()">
+          <div class="modal-body p-4">
+            <div class="p-3 rounded-3 mb-3" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);">
+              <span class="text-secondary small d-block mb-1">Producto Asociado:</span>
+              <strong class="text-white fs-6">{{ pedidoSeleccionado.producto }}</strong>
+            </div>
+
+            <div class="mb-3">
+              <label for="editarEstado" class="form-label">Nuevo Estado de Entrega</label>
+              <select class="form-select form-select-lg" id="editarEstado" name="editarEstado"
+                      [(ngModel)]="pedidoSeleccionado.estado">
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="EN_PREPARACION">En preparación</option>
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="ENTREGADO">Entregado</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer glass-modal-footer">
+            <button type="button" class="btn btn-neon-secondary" (click)="cerrarEditar.emit()">Cerrar</button>
+            <button type="submit" class="btn btn-neon-primary" [disabled]="cargando">
+              Actualizar Estado
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

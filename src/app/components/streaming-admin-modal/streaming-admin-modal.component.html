@@ -1,0 +1,132 @@
+@if (visible) {
+  <div class="modal fade show d-block glass-modal-backdrop" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content glass-modal-content">
+        <div class="modal-header glass-modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded-3" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </span>
+            <h5 class="modal-title glass-modal-title mb-0">Administración de Streaming: Apache Kafka &amp; RabbitMQ</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrar.emit()"></button>
+        </div>
+
+        <div class="modal-body p-4 text-light" style="max-height: 75vh; overflow-y: auto;">
+          <!-- 1. Sección Apache Kafka -->
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="text-info fw-bold mb-0">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-2">KAFKA</span>
+                Tópicos Activos en el Clúster
+              </h6>
+              <button class="btn btn-sm btn-outline-info" (click)="cargarInfoStreaming()">Refrescar</button>
+            </div>
+
+            <div class="p-3 rounded-3 mb-3" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);">
+              @if (topicosKafka.length > 0) {
+                <div class="d-flex flex-wrap gap-2">
+                  @for (topico of topicosKafka; track topico) {
+                    <span class="badge d-flex align-items-center gap-2 p-2" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">
+                      <span>{{ topico }}</span>
+                      <button type="button" class="btn-close btn-close-white" style="font-size: 0.65rem;" (click)="eliminarTopicoKafka(topico)" title="Eliminar tópico"></button>
+                    </span>
+                  }
+                </div>
+              } @else {
+                <span class="text-secondary small">No hay tópicos o conectando con el servicio...</span>
+              }
+            </div>
+
+            <!-- Formulario Crear Tópico Kafka -->
+            <form (ngSubmit)="guardarNuevoTopicoKafka()" class="row g-2 align-items-end mb-3">
+              <div class="col-md-6">
+                <label class="form-label small text-secondary mb-1">Nombre del nuevo Tópico Kafka</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="nuevoTopico.nombre" name="nuevoTopicoNombre" placeholder="ej: pedidos.analitica.v2" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small text-secondary mb-1">Particiones</label>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="nuevoTopico.particiones" name="nuevoTopicoParticiones" min="1" max="10" required>
+              </div>
+              <div class="col-md-3">
+                <button type="submit" class="btn btn-sm btn-neon-primary w-100" [disabled]="cargando">+ Crear Tópico</button>
+              </div>
+            </form>
+
+            <!-- Formulario Modificar Configuración Tópico Kafka -->
+            <form (ngSubmit)="actualizarConfigTopicoKafka()" class="row g-2 align-items-end mb-3">
+              <div class="col-md-4">
+                <label class="form-label small text-secondary mb-1">Tópico a configurar</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="configTopico.nombre" name="cfgTopico" placeholder="ej: pedidos.ordenes.stream.v1" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small text-secondary mb-1">Parámetro</label>
+                <select class="form-select form-select-sm" [(ngModel)]="configTopico.clave" name="cfgClave">
+                  <option value="retention.ms">retention.ms</option>
+                  <option value="cleanup.policy">cleanup.policy</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small text-secondary mb-1">Valor</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="configTopico.valor" name="cfgValor" placeholder="604800000" required>
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-outline-info w-100" [disabled]="cargando">Aplicar</button>
+              </div>
+            </form>
+
+            <!-- Consumer Groups -->
+            <h6 class="text-secondary small fw-bold mb-2">Consumer Groups Activos:</h6>
+            <div class="p-2 rounded-2" style="background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.05);">
+              @if (consumerGroups.length > 0) {
+                <ul class="list-unstyled mb-0 small">
+                  @for (cg of consumerGroups; track cg.groupId) {
+                    <li class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                      <span><strong>{{ cg.groupId }}</strong></span>
+                      <span class="badge bg-success-subtle text-success">{{ cg.state }}</span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <span class="text-secondary small">pedidos360-seguridad-group, pedidos360-analitica-group</span>
+              }
+            </div>
+          </div>
+
+          <hr class="border-secondary opacity-25">
+
+          <!-- 2. Sección RabbitMQ Bindings -->
+          <div>
+            <h6 class="text-warning fw-bold mb-3">
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle me-2">RABBITMQ</span>
+              Creación y Administración de Bindings
+            </h6>
+            <form (ngSubmit)="guardarNuevoBindingRabbit()" class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label class="form-label small text-secondary mb-1">Exchange Origen</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="nuevoBinding.exchange" name="bindExchange" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small text-secondary mb-1">Routing Key</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="nuevoBinding.routingKey" name="bindRk" placeholder="ej: producto.*" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small text-secondary mb-1">Cola Destino</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="nuevoBinding.destination" name="bindDest" placeholder="ej: cola.auditoria.inventario" required>
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-neon-secondary w-100" [disabled]="cargando">+ Vincular</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="modal-footer glass-modal-footer">
+          <button type="button" class="btn btn-neon-secondary" (click)="cerrar.emit()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
