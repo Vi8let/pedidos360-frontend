@@ -32,7 +32,7 @@ export class StreamingAdminModalComponent implements OnChanges {
   nuevoTopico: CrearTopicoRequest = {
     nombre: '',
     particiones: 3,
-    replicas: 1
+    replicas: 3
   };
 
   configTopico = {
